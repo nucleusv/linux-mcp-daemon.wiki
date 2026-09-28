@@ -15,6 +15,7 @@ The docs site is built from [`docs/website`](https://github.com/nucleusv/linux-m
 
 To fix or improve the docs, open a pull request against [`docs/website/docs/`](https://github.com/nucleusv/linux-mcp-daemon/tree/main/docs/website/docs).
 
+
 ## Tasks
 
 The task tracker - see [backlog/README.md](https://github.com/nucleusv/linux-mcp-daemon/blob/main/backlog/README.md) for what each status means. Generated from [`backlog/`](https://github.com/nucleusv/linux-mcp-daemon/tree/main/backlog) on every push that touches it - edit tickets there, not here.
@@ -27,12 +28,12 @@ The task tracker - see [backlog/README.md](https://github.com/nucleusv/linux-mcp
 - [FR-005 SSE stream: send keepalives so idle clients don't drop the session](FR-005-sse-keepalive)
 - [FR-010 Richer descriptions for the 8 lowest-rated tools (Glama TDQS)](FR-010-tool-descriptions-tdqs)
 - [FR-014 docker/run - launch containers from named specs](FR-014-docker-run-launch-specs)
+- [FR-015 linuxctl `get <group> <keyword>` silently runs the wrong tool instead of a resource template](FR-015-linuxctl-get-falls-through-to-wrong-tool)
 
 ### 🚧 In Progress
 
 - [FR-006 List mcpd in MCP directories](FR-006-list-in-mcp-directories)
 - [FR-007 `mcpd stdio`: serve MCP over stdin/stdout, as the invoking user, never root](FR-007-mcpd-stdio-mode)
-- [FR-015 linuxctl `get <group> <keyword>` silently runs the wrong tool instead of a resource template](FR-015-linuxctl-get-falls-through-to-wrong-tool)
 
 ### ⛔ Blocked
 

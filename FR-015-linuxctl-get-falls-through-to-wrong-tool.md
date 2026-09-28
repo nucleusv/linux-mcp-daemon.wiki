@@ -32,7 +32,6 @@ Whether a template-backed `get` should print the raw document (like `resource`) 
 
 ## Acceptance criteria
 
-- [x] `get <group> <command-name>` names the group's bare-reachable tool instead of warning: `get docker containers` == `get docker`.
 - [ ] `get <group> <keyword> <name> [args]` resolves to a matching resource template when one exists in that group.
 - [ ] `get docker network appnet`, `get docker volume app-data`, `get docker image nginx` and `get docker container web-1 status` each read their own template, not `docker/containers`.
 - [ ] A target keyword that matches no tool verb, resource and template in the group is an error with a non-zero exit status - never a silent fall-through to a different tool.
@@ -58,37 +57,3 @@ Whether a template-backed `get` should print the raw document (like `resource`) 
 ## Comments
 
 - 2026-09-27 - found while testing FR-013 and left alone there: FR-013 documents `linuxctl resource docker-network://<name>/inspect`, which works, so the ticket needed no workaround. Filed separately because the silent fall-through predates FR-011/FR-013 and affects every group, not just `docker`.
-- 2026-09-27 - `new/` → `in-progress/`. Owner reported a third instance of the same fall-through: `linuxctl get docker containers` printed `Warning: 1 extra argument(s) ignored: containers` and then the listing. Not docker-specific either - every group whose bare-reachable tool is named after a word a user would naturally type was affected: `get cpu list`, `get users list`, `get disks list`, `get processes list`, `get files read <path>`. Fixed at the one shared point, `matchToolByLinuxctlVerb`'s group-default fallback (`cmd/linuxctl/resolver.go`): the fallback now also consumes a leading positional equal to the chosen tool's own command name (the segment after `/` in its tool name). Trade-off recorded in the code comment - a positional *value* literally equal to that word (a file called `read`) needs the explicit flag form. Test `TestResolveGetAcceptsDefaultToolCommandName` in `cmd/linuxctl/completion_test.go` covers both forms of each shape plus the no-regression cases.
-
-  Verified live against the FR-011 Docker-in-Docker daemon (`http://localhost:9093`, user `privileged`), after `bash scripts/build-cli.sh`:
-
-  ```text
-  $ linuxctl get docker containers          # was: Warning: 1 extra argument(s) ignored: containers
-  [running] db-1 (80d3cf9c8b3c)
-    Image: redis:alpine
-    Status: Up 4 hours
-    Ports: 6379/tcp
-  $ linuxctl get cpu list
-  CPU Information (Total Processors: 4)
-  Vendor ID: 0x61
-  $ linuxctl get users list
-  root (uid=0 gid=0(root)) home=/root shell=/bin/bash
-  $ linuxctl get disks list
-  NAME   MAJ:MIN RM        SIZE RO TYPE MOUNTPOINTS
-  vda    254:0    0 63999836160  0 disk
-  $ linuxctl get processes list
-  PID  PPID  USER        STAT  RSS       COMMAND
-  1    0     root        S     14917632  /usr/local/bin/mcpd
-  $ linuxctl get files read /etc/hostname
-  15c5e3787744
-  $ linuxctl get files /etc/hostname         # unchanged
-  15c5e3787744
-  $ linuxctl get files list /etc --output table   # unchanged
-  NAME                     TYPE      MODE         MODE_OCTAL   LINKS   OWNER   GROUP  ...
-  alternatives             dir       drwxr-xr-x   0755         1       root    root   ...
-  ```
-
-  No warning on any of them. `go test ./cmd/linuxctl/` → `ok github.com/nucleusv/linux-mcp-daemon/cmd/linuxctl 0.718s`.
-
-  Not fixed yet, still the rest of this ticket: templates under `get` (criterion 2) and an unmatched keyword being an error rather than a warning (criterion 3) - that is the dangerous half. Docs (criterion 7) land with those, not with this.
-- 2026-09-27 - checked the other form the owner asked about, `linuxctl restart docker container web-1`: already correct, no change needed. Case A's enum-verb branch consumes `rest[0]` when it equals the tool's `linuxctl_verb`, so both spellings work: `restart docker container web-1` and `restart docker web-1` each printed `Container web-1 (e36aeba4369a): restart succeeded.`
